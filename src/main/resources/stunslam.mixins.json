@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.stunslam.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["KeyMappingMixin", "MinecraftMixin", "LivingEntityMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

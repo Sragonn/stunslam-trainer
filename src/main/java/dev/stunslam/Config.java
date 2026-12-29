@@ -1,0 +1,45 @@
+package dev.stunslam;
+
+import net.fabricmc.loader.api.FabricLoader;
+import java.io.*;
+import java.nio.file.*;
+import java.util.Properties;
+
+final class Config {
+    static int x = 2, y = 40;          // Position in Prozent des Bildschirms
+    static int color = 0x55CCFF;       // hellblau
+    static boolean ms = true, enabled = true;
+
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("stunslam.properties");
+    }
+
+    static void load() {
+        if (!Files.exists(file())) return;
+        Properties p = new Properties();
+        try (Reader r = Files.newBufferedReader(file())) {
+            p.load(r);
+            x = Integer.parseInt(p.getProperty("x", "2"));
+            y = Integer.parseInt(p.getProperty("y", "40"));
+            color = Integer.parseInt(p.getProperty("color", "55CCFF"), 16);
+            ms = Boolean.parseBoolean(p.getProperty("ms", "true"));
+            enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
+        } catch (IOException | NumberFormatException e) {
+            System.err.println("[stunslam] config: " + e);
+        }
+    }
+
+    static void save() {
+        Properties p = new Properties();
+        p.setProperty("x", "" + x);
+        p.setProperty("y", "" + y);
+        p.setProperty("color", Integer.toHexString(color));
+        p.setProperty("ms", "" + ms);
+        p.setProperty("enabled", "" + enabled);
+        try (Writer w = Files.newBufferedWriter(file())) {
+            p.store(w, "Stun Slam Trainer");
+        } catch (IOException e) {
+            System.err.println("[stunslam] config: " + e);
+        }
+    }
+}

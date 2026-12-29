@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "stunslam-trainer",
+  "version": "1.0.0",
+  "name": "Stun Slam Trainer",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.stunslam.Trainer"] },
+  "mixins": ["stunslam.mixins.json"],
+  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.18.0", "fabric-api": "*" }
+}
