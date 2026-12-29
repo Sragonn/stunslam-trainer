@@ -212,7 +212,7 @@ public class Trainer implements ClientModInitializer {
 
     private static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Config.enabled && System.currentTimeMillis() > showUntil) return;
+              if (System.currentTimeMillis() >= showUntil) return;
         List<String> lines = new ArrayList<>();
         if (System.currentTimeMillis() < showUntil) {
             lines.add(line1);
