@@ -1,5 +1,6 @@
 package dev.stunslam;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.EntityHitResult;
+import org.lwjgl.glfw.GLFW;
 import java.util.*;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
@@ -38,6 +40,8 @@ public class Trainer implements ClientModInitializer {
         Config.load();
         ClientTickEvents.START_CLIENT_TICK.register(mc -> tick++);
         ClientTickEvents.END_CLIENT_TICK.register(Trainer::endTick);
+        ClientTickEvents.END_CLIENT_TICK.register(Trainer::menuKey);
+        ClientTickEvents.END_CLIENT_TICK.register(SpearTrainer::endTick);
         HudRenderCallback.EVENT.register((g, delta) -> render(g));
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> d.register(literal("stunslam")
             .then(literal("pos")
@@ -55,7 +59,21 @@ public class Trainer implements ClientModInitializer {
             })))
             .then(literal("ms").executes(c -> { Config.ms = !Config.ms; return changed("Show ms: " + Config.ms); }))
             .then(literal("toggle").executes(c -> { Config.enabled = !Config.enabled; return changed("Enabled: " + Config.enabled); }))
-            .then(literal("reset").executes(c -> { tries = wins = 0; mistakes.clear(); return changed("Stats reset"); }))));
+            .then(literal("reset").executes(c -> { resetStats(); return changed("Stats reset"); }))));
+    }
+
+    private static boolean menuDown;
+
+    private static void menuKey(Minecraft mc) {
+        boolean down = InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
+        if (down && !menuDown && mc.screen == null && mc.player != null) mc.setScreen(new MenuScreen());
+        menuDown = down;
+    }
+
+    static void resetStats() {
+        tries = wins = 0;
+        mistakes.clear();
+        SpearTrainer.reset();
     }
 
     private static int changed(String message) {
@@ -70,6 +88,7 @@ public class Trainer implements ClientModInitializer {
     public static void onPress(String keyName) {
         Minecraft mc = Minecraft.getInstance();
         if (!Config.enabled || mc.player == null) return;
+        SpearTrainer.onPress(mc, keyName);
         if (mc.options.keyAttack.saveString().equals(keyName)) {
             clicks.add(System.nanoTime());
             return;
@@ -77,6 +96,7 @@ public class Trainer implements ClientModInitializer {
         for (int i = 0; i < mc.options.keyHotbarSlots.length; i++) {
             if (!mc.options.keyHotbarSlots[i].saveString().equals(keyName)) continue;
             ItemStack s = mc.player.getInventory().getItem(i);
+            if (!Config.stun) return;
             Mark now = new Mark(tick + 1, System.nanoTime());   // processed in the next tick
             if (isAxe(s)) {
                 if (!active) begin(now.nanos());
@@ -90,6 +110,8 @@ public class Trainer implements ClientModInitializer {
     public static void onAttack(Minecraft mc) {
         Long pressed = clicks.poll();
         if (!Config.enabled || mc.player == null) return;
+        SpearTrainer.onAttack(mc);
+        if (!Config.stun) return;
         ItemStack held = mc.player.getMainHandItem();
         LivingEntity aimed = mc.hitResult instanceof EntityHitResult hit
             && hit.getEntity() instanceof LivingEntity living ? living : null;
@@ -204,7 +226,7 @@ public class Trainer implements ClientModInitializer {
         }
     }
 
-    private static void show(String a, String b) {
+    static void show(String a, String b) {
         line1 = a;
         line2 = b;
         showUntil = System.currentTimeMillis() + 3000;
@@ -212,13 +234,15 @@ public class Trainer implements ClientModInitializer {
 
     private static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
-              if (System.currentTimeMillis() >= showUntil) return;
+        if (System.currentTimeMillis() >= showUntil) return;
         List<String> lines = new ArrayList<>();
         if (System.currentTimeMillis() < showUntil) {
             lines.add(line1);
             if (!line2.isEmpty()) lines.add(line2);
         }
-        if (tries > 0) {
+        if (line1.startsWith("SPEAR")) {
+            lines.add(SpearTrainer.stats());
+        } else if (tries > 0) {
             lines.add("Success " + wins + "/" + tries + " (" + wins * 100 / tries + "%)");
             mistakes.entrySet().stream().max(Map.Entry.comparingByValue())
                 .ifPresent(e -> lines.add("Most common: " + e.getKey()));
