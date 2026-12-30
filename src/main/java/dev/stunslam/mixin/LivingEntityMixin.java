@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LivingEntityMixin {
     @Inject(method = "handleDamageEvent", at = @At("HEAD"))
     private void stunslam$damage(DamageSource source, CallbackInfo ci) {
-        Trainer.onDamage((LivingEntity) (Object) this, source.getEntity());
+        Trainer.onDamage((LivingEntity) (Object) this, source.getEntity(), source.getMsgId());
     }
 }

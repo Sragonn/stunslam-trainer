@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "stunslam-trainer",
-  "version": "1.2.0",
-  "name": "Stun Slam Trainer",
+  "version": "1.3.0",
+  "name": "Spear Mace Trainer",
   "environment": "client",
   "entrypoints": { "client": ["dev.stunslam.Trainer"] },
   "mixins": ["stunslam.mixins.json"],

@@ -42,6 +42,8 @@ final class SpearTrainer {
         if (!active) return;
         if (mc.player == null) { active = false; return; }
         age++;
+        // holding right click means a spear charge, not a swap dash
+        if (clickAge < 0 && mc.player.isUsingItem()) { active = false; return; }
         if (clickAge < 0) {
             if (age < 10) return;
             boolean early = keyNanos - earlyNanos < 250_000_000L && earlyNanos != 0;

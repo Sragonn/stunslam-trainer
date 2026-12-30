@@ -10,7 +10,7 @@ final class MenuScreen extends Screen {
     private static final String[] NAMES = {"Light Blue", "Green", "Yellow", "Orange", "Red", "Pink", "White"};
 
     MenuScreen() {
-        super(Component.literal("PvP Trainer"));
+        super(Component.literal("Spear Mace Trainer"));
     }
 
     @Override
@@ -26,6 +26,7 @@ final class MenuScreen extends Screen {
         button(r, y + 72, "Move down", () -> Config.y = Math.min(100, Config.y + 5));
         String[] modes = {"OFF", "AIM POINT", "FEEDBACK", "POINT + FEEDBACK"};
         button(l, y + 120, "Pearl: " + modes[Math.floorMod(Config.pearl, 4)], () -> Config.pearl = (Config.pearl + 1) % 4);
+        button(r, y + 120, "Spear D-Tap: " + onOff(Config.dtap), () -> Config.dtap = !Config.dtap);
         button(l, y + 96, "Reset stats", Trainer::resetStats);
         button(r, y + 96, "Done", this::onClose);
     }

@@ -4,4 +4,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = 'stunslam-trainer'
+rootProject.name = 'spear-mace-trainer'

@@ -42,6 +42,7 @@ public class Trainer implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(Trainer::endTick);
         ClientTickEvents.END_CLIENT_TICK.register(Trainer::menuKey);
         ClientTickEvents.END_CLIENT_TICK.register(SpearTrainer::endTick);
+        ClientTickEvents.END_CLIENT_TICK.register(DTapTrainer::endTick);
         ClientTickEvents.END_CLIENT_TICK.register(PearlTrainer::endTick);
         HudRenderCallback.EVENT.register((g, delta) -> PearlTrainer.render(g));
         HudRenderCallback.EVENT.register((g, delta) -> render(g));
@@ -77,6 +78,7 @@ public class Trainer implements ClientModInitializer {
         mistakes.clear();
         SpearTrainer.reset();
         PearlTrainer.reset();
+        DTapTrainer.reset();
     }
 
     private static int changed(String message) {
@@ -92,6 +94,7 @@ public class Trainer implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         if (!Config.enabled || mc.player == null) return;
         SpearTrainer.onPress(mc, keyName);
+        DTapTrainer.onPress(mc, keyName);
         if (mc.options.keyAttack.saveString().equals(keyName)) {
             clicks.add(System.nanoTime());
             return;
@@ -114,6 +117,7 @@ public class Trainer implements ClientModInitializer {
         Long pressed = clicks.poll();
         if (!Config.enabled || mc.player == null) return;
         SpearTrainer.onAttack(mc);
+        DTapTrainer.onAttack(mc, mc.hitResult instanceof EntityHitResult h && h.getEntity() instanceof LivingEntity e ? e : null);
         if (!Config.stun) return;
         ItemStack held = mc.player.getMainHandItem();
         LivingEntity aimed = mc.hitResult instanceof EntityHitResult hit
@@ -138,8 +142,9 @@ public class Trainer implements ClientModInitializer {
         }
     }
 
-    public static void onDamage(LivingEntity victim, Entity attacker) {
+    public static void onDamage(LivingEntity victim, Entity attacker, String type) {
         Minecraft mc = Minecraft.getInstance();
+        if (attacker != null && attacker == mc.player) DTapTrainer.onDamage(type);
         if (active && maceHit != null && victim == maceTarget && attacker != null && attacker == mc.player) {
             maceDamage = true;
         }
@@ -245,6 +250,8 @@ public class Trainer implements ClientModInitializer {
         }
         if (line1.startsWith("SPEAR")) {
             lines.add(SpearTrainer.stats());
+        } else if (line1.startsWith("D-TAP")) {
+            lines.add(DTapTrainer.stats());
         } else if (line1.startsWith("PEARL")) {
             lines.add(PearlTrainer.stats());
         } else if (tries > 0) {
