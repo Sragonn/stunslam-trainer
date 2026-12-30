@@ -24,6 +24,8 @@ final class MenuScreen extends Screen {
         button(r, y + 48, "Move right", () -> Config.x = Math.min(100, Config.x + 5));
         button(l, y + 72, "Move up", () -> Config.y = Math.max(0, Config.y - 5));
         button(r, y + 72, "Move down", () -> Config.y = Math.min(100, Config.y + 5));
+        String[] modes = {"OFF", "AIM POINT", "FEEDBACK", "POINT + FEEDBACK"};
+        button(l, y + 120, "Pearl: " + modes[Math.floorMod(Config.pearl, 4)], () -> Config.pearl = (Config.pearl + 1) % 4);
         button(l, y + 96, "Reset stats", Trainer::resetStats);
         button(r, y + 96, "Done", this::onClose);
     }

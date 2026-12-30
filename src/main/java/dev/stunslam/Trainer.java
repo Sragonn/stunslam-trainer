@@ -42,6 +42,8 @@ public class Trainer implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(Trainer::endTick);
         ClientTickEvents.END_CLIENT_TICK.register(Trainer::menuKey);
         ClientTickEvents.END_CLIENT_TICK.register(SpearTrainer::endTick);
+        ClientTickEvents.END_CLIENT_TICK.register(PearlTrainer::endTick);
+        HudRenderCallback.EVENT.register((g, delta) -> PearlTrainer.render(g));
         HudRenderCallback.EVENT.register((g, delta) -> render(g));
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> d.register(literal("stunslam")
             .then(literal("pos")
@@ -74,6 +76,7 @@ public class Trainer implements ClientModInitializer {
         tries = wins = 0;
         mistakes.clear();
         SpearTrainer.reset();
+        PearlTrainer.reset();
     }
 
     private static int changed(String message) {
@@ -242,6 +245,8 @@ public class Trainer implements ClientModInitializer {
         }
         if (line1.startsWith("SPEAR")) {
             lines.add(SpearTrainer.stats());
+        } else if (line1.startsWith("PEARL")) {
+            lines.add(PearlTrainer.stats());
         } else if (tries > 0) {
             lines.add("Success " + wins + "/" + tries + " (" + wins * 100 / tries + "%)");
             mistakes.entrySet().stream().max(Map.Entry.comparingByValue())

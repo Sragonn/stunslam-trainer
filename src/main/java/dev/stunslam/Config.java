@@ -7,6 +7,7 @@ import java.util.Properties;
 
 final class Config {
     static int x = 2, y = 40;          // Position in Prozent des Bildschirms
+    static int pearl = 3;              // 0 aus, 1 Punkt, 2 Feedback, 3 beides
     static int color = 0x55CCFF;       // hellblau
     static boolean ms = true, enabled = true, stun = true, spear = true;
 
@@ -25,6 +26,7 @@ final class Config {
             ms = Boolean.parseBoolean(p.getProperty("ms", "true"));
             stun = Boolean.parseBoolean(p.getProperty("stun", "true"));
             spear = Boolean.parseBoolean(p.getProperty("spear", "true"));
+            pearl = Integer.parseInt(p.getProperty("pearl", "3"));
             enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
         } catch (IOException | NumberFormatException e) {
             System.err.println("[stunslam] config: " + e);
@@ -39,6 +41,7 @@ final class Config {
         p.setProperty("ms", "" + ms);
         p.setProperty("stun", "" + stun);
         p.setProperty("spear", "" + spear);
+        p.setProperty("pearl", "" + pearl);
         p.setProperty("enabled", "" + enabled);
         try (Writer w = Files.newBufferedWriter(file())) {
             p.store(w, "Stun Slam Trainer");
